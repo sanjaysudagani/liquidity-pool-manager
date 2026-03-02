@@ -1,0 +1,40 @@
+{
+  "pools": [
+    {
+      "pool_id": "eth-usdc-core",
+      "token0": {
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "token1": {
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "reserve0": "120",
+      "reserve1": "360000",
+      "total_shares": "6572.670690061994",
+      "fee_bps": 30,
+      "paused": false,
+      "target_price": "3000",
+      "notes": "Core ETH-USDC pool used for add, remove, swap, and rebalance planning."
+    },
+    {
+      "pool_id": "btc-usdc-treasury",
+      "token0": {
+        "symbol": "BTC",
+        "decimals": 8
+      },
+      "token1": {
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "reserve0": "18",
+      "reserve1": "1260000",
+      "total_shares": "150598.804779186",
+      "fee_bps": 20,
+      "paused": false,
+      "target_price": "70000",
+      "notes": "Treasury-style BTC-USDC pool with a tighter fee configuration."
+    }
+  ]
+}

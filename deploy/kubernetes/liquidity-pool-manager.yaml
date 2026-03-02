@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: liquidity-pool-manager-config
+data:
+  pools.json: |
+    {
+      "pools": [
+        {
+          "pool_id": "eth-usdc-core",
+          "token0": {
+            "symbol": "ETH",
+            "decimals": 18
+          },
+          "token1": {
+            "symbol": "USDC",
+            "decimals": 6
+          },
+          "reserve0": "120",
+          "reserve1": "360000",
+          "total_shares": "6572.670690061994",
+          "fee_bps": 30,
+          "paused": false,
+          "target_price": "3000"
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: liquidity-pool-manager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: liquidity-pool-manager
+  template:
+    metadata:
+      labels:
+        app: liquidity-pool-manager
+    spec:
+      containers:
+        - name: liquidity-pool-manager
+          image: sanjaysudagani/liquidity-pool-manager:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: SERVICE_NAME
+              value: liquidity-pool-manager
+            - name: APP_HOST
+              value: 0.0.0.0
+            - name: APP_PORT
+              value: "8000"
+            - name: POOL_CONFIG_PATH
+              value: /app/runtime-config/pools.json
+          volumeMounts:
+            - name: pool-config
+              mountPath: /app/runtime-config
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+      volumes:
+        - name: pool-config
+          configMap:
+            name: liquidity-pool-manager-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: liquidity-pool-manager
+spec:
+  selector:
+    app: liquidity-pool-manager
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
